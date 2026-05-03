@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘의 행운</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #ffffff;
+      font-family: 'Segoe UI', sans-serif;
+      transition: background 0.8s ease;
+    }
+
+    .card {
+      text-align: center;
+      padding: 60px 80px;
+      background: rgba(0,0,0,0.03);
+      border-radius: 24px;
+      border: 1px solid rgba(0,0,0,0.08);
+      backdrop-filter: blur(10px);
+      max-width: 480px;
+      width: 90%;
+    }
+
+    h1 {
+      font-size: 1.4rem;
+      color: #888;
+      letter-spacing: 0.2em;
+      margin-bottom: 48px;
+    }
+
+    .result {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      margin-bottom: 48px;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: center;
+      gap: 48px;
+    }
+
+    .col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .bottom-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .color-swatch {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: #ddd;
+      box-shadow: 0 0 0 4px rgba(0,0,0,0.06);
+      transition: background 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    .color-name {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #222;
+      letter-spacing: 0.05em;
+      transition: color 0.6s ease;
+    }
+
+    .number {
+      font-size: 5rem;
+      font-weight: 900;
+      color: #222;
+      line-height: 1;
+      transition: color 0.6s ease;
+    }
+
+    .label {
+      font-size: 0.8rem;
+      color: #999;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .animal {
+      font-size: 5rem;
+      line-height: 1;
+    }
+
+    .animal-name {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #222;
+    }
+
+    .hidden { opacity: 0; }
+    .visible { opacity: 1; transition: opacity 0.6s ease 0.2s; }
+
+    button {
+      padding: 16px 48px;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      border: none;
+      border-radius: 50px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    button:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(102,126,234,0.4); }
+    button:active { transform: translateY(0); }
+    button:disabled {
+      background: linear-gradient(135deg, #ccc, #aaa);
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .deploy-link {
+      margin-top: 32px;
+      font-size: 0.75rem;
+      color: #555;
+    }
+    .deploy-link a {
+      color: #667eea;
+      text-decoration: none;
+    }
+    .deploy-link a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>✨ 오늘의 행운</h1>
+
+    <div class="result">
+      <div class="top-row">
+        <div class="col">
+          <div class="animal hidden" id="luckyAnimal"></div>
+          <div class="animal-name hidden" id="animalName"></div>
+          <div class="label hidden" id="animalLabel">행운의 동물</div>
+        </div>
+        <div class="col">
+          <div class="number hidden" id="luckyNumber"></div>
+          <div class="label hidden" id="numberLabel">행운의 숫자</div>
+        </div>
+      </div>
+      <div class="bottom-row">
+        <div class="color-swatch" id="swatch"></div>
+        <div class="color-name hidden" id="colorName"></div>
+        <div class="label hidden" id="colorLabel">행운의 색</div>
+      </div>
+    </div>
+
+    <button onclick="reveal()">행운 확인하기</button>
+
+    <div class="deploy-link">
+      🔗 <a href="https://zenvnln1.github.io/project1/lucky.html" target="_blank">
+        https://zenvnln1.github.io/project1/lucky.html
+      </a>
+    </div>
+  </div>
+
+  <script>
+    const animals = [
+      { name: "강아지", emoji: "🐶" },
+      { name: "고양이", emoji: "🐱" },
+      { name: "토끼",   emoji: "🐰" },
+      { name: "곰",     emoji: "🐻" },
+      { name: "여우",   emoji: "🦊" },
+      { name: "호랑이", emoji: "🐯" },
+      { name: "판다",   emoji: "🐼" },
+      { name: "사자",   emoji: "🦁" },
+      { name: "코끼리", emoji: "🐘" },
+      { name: "돌고래", emoji: "🐬" },
+    ];
+
+    const colors = [
+      { name: "루비 레드",    hex: "#e63946" },
+      { name: "오션 블루",    hex: "#457b9d" },
+      { name: "에메랄드",     hex: "#2a9d8f" },
+      { name: "선셋 오렌지",  hex: "#e76f51" },
+      { name: "라벤더",       hex: "#9b72cf" },
+      { name: "골든 옐로우",  hex: "#f4a261" },
+      { name: "민트 그린",    hex: "#52b788" },
+      { name: "로즈 핑크",    hex: "#e8a0bf" },
+      { name: "코랄",         hex: "#ff6b6b" },
+      { name: "스카이 블루",  hex: "#48cae4" },
+    ];
+
+    function reveal() {
+      const color = colors[Math.floor(Math.random() * colors.length)];
+      const number = Math.floor(Math.random() * 99) + 1;
+      const animal = animals[Math.floor(Math.random() * animals.length)];
+
+      const swatch = document.getElementById('swatch');
+      swatch.style.background = color.hex;
+      swatch.style.boxShadow = `0 0 32px ${color.hex}88, 0 0 0 4px ${color.hex}44`;
+
+      const colorName = document.getElementById('colorName');
+      colorName.textContent = color.name;
+      colorName.style.color = color.hex;
+
+      document.getElementById('luckyNumber').textContent = number;
+      document.getElementById('luckyNumber').style.color = color.hex;
+
+      document.getElementById('luckyAnimal').textContent = animal.emoji;
+      document.getElementById('animalName').textContent = animal.name;
+
+      document.body.style.background =
+        `radial-gradient(ellipse at center, ${color.hex}33 0%, #ffffff 70%)`;
+
+      ['colorName','colorLabel','luckyNumber','numberLabel','luckyAnimal','animalName','animalLabel'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('visible');
+        el.classList.add('hidden');
+        setTimeout(() => {
+          el.classList.remove('hidden');
+          el.classList.add('visible');
+        }, 50);
+      });
+
+      const btn = document.querySelector('button');
+      btn.textContent = '내일 다시 시도해주세요';
+      btn.disabled = true;
+    }
+  </script>
+</body>
+</html>
